@@ -48,10 +48,15 @@ class DummyMigration(Migration[ObjType, ObjType, DummyMigrationVersions]):
 
 
 class DummyMigrator(Migrator[DummyMigration, ObjType]):
+    @classmethod
+    def _migration_type(cls) -> type[DummyMigration]:
+        """The migration type used by this migrator."""
+        return DummyMigration
+
     def _migration_state(self, obj: ObjType) -> list[str] | None:
-        if self._obj_migration_key not in obj:
+        if self._OBJ_MIGRATION_KEY not in obj:
             return None
-        return obj[self._obj_migration_key]
+        return obj[self._OBJ_MIGRATION_KEY]
 
 
 class MigrationFactory:
@@ -91,20 +96,20 @@ HERE = Path(__file__).parent
 
 def test_making_migrations_from_path() -> None:
     migration_files = HERE / "migrations"
-    migrations = DummyMigrator._migrations_from_path(DummyMigration, migration_files, "tests.migrations")
+    migrations = DummyMigrator._migrations_from_path(migration_files, "tests.migrations")
     assert len(migrations) == 2
     assert migrations[0].name == "0_migrations-1"
 
 
 def test_making_migrations_from_missing_path(tmpdir: Path) -> None:
     migration_files = tmpdir / "migrations"  # test for path that does not exist
-    migrations = DummyMigrator._migrations_from_path(DummyMigration, migration_files, "tests.migrations")
+    migrations = DummyMigrator._migrations_from_path(migration_files, "tests.migrations")
     assert len(migrations) == 0
 
 
 def test_missing_older_migration(migration_factory: MigrationFactory) -> None:
     migrations = migration_factory.make(amount=3)
-    migrator = DummyMigrator(migrations, "migrations")
+    migrator = DummyMigrator(migrations)
 
     obj_fully_migrated = {"migrations": [migration.name for migration in migrations]}
     missing_migrations = migrator.missing_older_migrations(obj_fully_migrated)
@@ -128,7 +133,7 @@ def test_fail_if_not_migratable_too_old(migration_factory: MigrationFactory) -> 
         *migration_factory.make(amount=1, final=True),
         *migration_factory.make(amount=2),
     ]
-    migrator = DummyMigrator(migrations, "migrations")
+    migrator = DummyMigrator(migrations)
     obj_too_old = {"migrations": [migrations[0].name]}
     with pytest.raises(ObjectTooOldError):
         migrator.fail_if_not_migratable(obj_too_old)
@@ -136,7 +141,7 @@ def test_fail_if_not_migratable_too_old(migration_factory: MigrationFactory) -> 
 
 def test_fail_if_not_migratable_missing_older(migration_factory: MigrationFactory) -> None:
     migrations = migration_factory.make(amount=3)
-    migrator = DummyMigrator(migrations, "migrations")
+    migrator = DummyMigrator(migrations)
     obj_missing_older_migrations = {"migrations": [migrations[0].name, migrations[2].name]}
     with pytest.raises(ObjectMissingOlderMigrationsError):
         migrator.fail_if_not_migratable(obj_missing_older_migrations)
@@ -145,7 +150,7 @@ def test_fail_if_not_migratable_missing_older(migration_factory: MigrationFactor
 def test_fail_if_not_migratable_extra_migrations(migration_factory: MigrationFactory) -> None:
     migrations = migration_factory.make(amount=2)
     extra_migration = migration_factory.make(amount=1)[0]
-    migrator = DummyMigrator(migrations, "migrations")
+    migrator = DummyMigrator(migrations)
     obj_extra_migration_last = {"migrations": [*migrations, extra_migration.name]}
     with pytest.raises(ObjectHasExtraMigrationsError):
         migrator.fail_if_not_migratable(obj_extra_migration_last)

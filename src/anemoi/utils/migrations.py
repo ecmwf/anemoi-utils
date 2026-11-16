@@ -27,6 +27,7 @@ from datetime import datetime
 from pathlib import Path
 from types import ModuleType
 from typing import Any
+from typing import ClassVar
 from typing import Generic
 from typing import Protocol
 from typing import Self
@@ -299,19 +300,25 @@ def _is_valid_migration_file(file: Path) -> bool:
 
 
 class Migrator(ABC, Generic[_M, _O]):
-    def __init__(self, migrations: Sequence[_M], obj_migration_key: str) -> None:
+    _OBJ_MIGRATION_KEY: ClassVar[str] = "migrations"
+    """
+    Key in the object that contain the migrations to infer the current migration
+    state of the object.
+    """
+
+    @classmethod
+    @abstractmethod
+    def _migration_type(cls) -> type[_M]:
+        """The migration type used by this migrator."""
+
+    def __init__(self, migrations: Sequence[_M]) -> None:
         """Create the migrator object
 
         Parameters
         ----------
         migrations : Sequence[Migration]
             List of migration to execute. If None, get migrations from the current folder.
-        obj_migration_key : str
-            Key in the object that contain the migrations to infer the current migration
-            state of the object.
         """
-
-        self._obj_migration_key = obj_migration_key
 
         # Migratable objects can only be migrated within its compatibility group.
         # Compatibility groups are separated by "final" migrations.
@@ -331,13 +338,11 @@ class Migrator(ABC, Generic[_M, _O]):
         self._compatibility_groups.append(current_group)
 
     @classmethod
-    def _migrations_from_files(cls, migration_type: type[_M], locations: Iterable[Path], package: str) -> list[_M]:
+    def _migrations_from_files(cls, locations: Iterable[Path], package: str) -> list[_M]:
         """Returns the migrations associated to the given files.
 
         Parameters
         ----------
-        migration_type : type[_M]
-            The migration type.
         locations : Iterable[Path]
             Paths to the migration file to load. They must be sorted in correct migration order.
         package : str
@@ -353,17 +358,15 @@ class Migrator(ABC, Generic[_M, _O]):
         for file in locations:
             LOGGER.debug("Loading migration file .%s from %s.", file.stem, package)
             migration = _import_file(file, package)
-            migrations.append(migration_type.from_migration(file.stem, migration))
+            migrations.append(cls._migration_type().from_migration(file.stem, migration))
         return migrations
 
     @classmethod
-    def _migrations_from_path(cls, migration_type: type[_M], location: str | Path, package: str) -> list[_M]:
+    def _migrations_from_path(cls, location: str | Path, package: str) -> list[_M]:
         """Returns the migrations from a given folder.
 
         Parameters
         ----------
-        migration_type : type[_M]
-            The migration type.
         location : str | Path
             Path to the folder containing the migration files.
         package : str
@@ -380,30 +383,25 @@ class Migrator(ABC, Generic[_M, _O]):
             files = sorted(filter(_is_valid_migration_file, location.iterdir()))
         else:
             LOGGER.warning("%s path does not exist.", location)
-        return cls._migrations_from_files(migration_type, files, package)
+        return cls._migrations_from_files(files, package)
 
     @classmethod
-    def from_path(cls, migration_type: type[_M], location: str | Path, package: str, obj_migration_key: str) -> Self:
+    def from_path(cls, location: str | Path, package: str) -> Self:
         """Load from a given folder.
 
         Parameters
         ----------
-        migration_type : type[_M]
-            The type of the Migration object to use.
         location : str | Path
             Path to the migration folder.
         package : str
             Reference package for the import of the migrations.
-        obj_migration_key : str
-            Key in the object that contain the migrations to infer the current migration
-            state of the object.
 
         Returns
         -------
         Self
             A Migrator instance.
         """
-        return cls(cls._migrations_from_path(migration_type, location, package), obj_migration_key)
+        return cls(cls._migrations_from_path(location, package))
 
     @abstractmethod
     def _migration_state(self, obj: _O) -> list[str] | None:
