@@ -225,9 +225,9 @@ class TestShortnameCollisions:
             result = grib.shortname_to_paramid(self.COLLIDING_SHORTNAME)
 
         assert result == self.DEFAULT_CONTEXT_PARAMID
-        assert any(
-            "collisions" in rec.message and self.COLLIDING_SHORTNAME in rec.message for rec in caplog.records
-        ), "expected a warning listing candidates for the colliding shortname"
+        assert any("collisions" in rec.message and self.COLLIDING_SHORTNAME in rec.message for rec in caplog.records), (
+            "expected a warning listing candidates for the colliding shortname"
+        )
 
     def test_explicit_filter_disambiguates_without_warning(self, grib, caplog):
         import logging
