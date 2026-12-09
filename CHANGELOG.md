@@ -8,6 +8,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 Please add your functional changes to the appropriate section in the PR.
 Keep it human-readable, your future self will thank you!
 
+## [0.5.15](https://github.com/ecmwf/anemoi-utils/compare/0.5.14...0.5.15) (2026-12-03)
+
+
+### Bug Fixes
+
+* Recursively apply level ([#387](https://github.com/ecmwf/anemoi-utils/issues/387)) ([445989c](https://github.com/ecmwf/anemoi-utils/commit/445989c437bd9fb39df2f668ab14c2bb36f9a29e))
+
 ## [0.5.14](https://github.com/ecmwf/anemoi-utils/compare/0.5.13...0.5.14) (2026-10-09)
 
 

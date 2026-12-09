@@ -23,8 +23,7 @@ from typing import Any
 
 from pymetkit.paramdb import ParamDB
 
-from .settings import AnemoiSettings
-from .settings import ParamDBConfig
+from .settings import AnemoiSettings, ParamDBConfig
 
 """Anemoi settings, loaded on module import."""
 

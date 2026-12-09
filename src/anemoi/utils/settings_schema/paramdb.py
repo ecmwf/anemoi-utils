@@ -7,12 +7,9 @@
 # granted to it by virtue of its status as an intergovernmental organisation
 # nor does it submit to any jurisdiction.
 
-from typing import Any
-from typing import Literal
-from typing import Optional
+from typing import Any, Literal, Optional
 
-from pydantic import Field
-from pydantic import FilePath
+from pydantic import Field, FilePath
 
 from .base import AnemoiBaseSettingsSchema
 
