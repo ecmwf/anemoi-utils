@@ -41,13 +41,13 @@ def sanitise(obj: Any, level=1) -> Any:
     assert level in (1, 2, 3), "level must be 1, 2 or 3"
 
     if isinstance(obj, dict):
-        return {sanitise(k): sanitise(v) for k, v in obj.items()}
+        return {sanitise(k, level): sanitise(v, level) for k, v in obj.items()}
 
     if isinstance(obj, list):
-        return [sanitise(v) for v in obj]
+        return [sanitise(v, level) for v in obj]
 
     if isinstance(obj, tuple):
-        return tuple(sanitise(v) for v in obj)
+        return tuple(sanitise(v, level) for v in obj)
 
     if isinstance(obj, str):
         return _sanitise_string(obj, level)
