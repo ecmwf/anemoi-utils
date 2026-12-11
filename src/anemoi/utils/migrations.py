@@ -431,10 +431,14 @@ class Migrator(ABC, Generic[_M, _O]):
         if not len(migration_state):
             return 0
 
-        if migration_state[-1] not in self._migration_groups:
-            raise ObjectHasExtraMigrationsError(migration_state[-1])
+        groups = {self._migration_groups[name] for name in migration_state if name in self._migration_groups}
 
-        return self._migration_groups[migration_state[-1]]
+        if not len(groups):
+            raise IncompatibleObjectError(f"Object has no known migrations: {migration_state}.")
+        if len(groups) > 1:
+            raise IncompatibleObjectError(f"Registered migrations span multiple groups: {migration_state}.")
+
+        return groups.pop()
 
     def is_compatible(self, obj: _O) -> bool:
         """Checks whether the object is compatible with the current version.
@@ -505,9 +509,7 @@ class Migrator(ABC, Generic[_M, _O]):
         migrations: list[_M] = []
         for registered_migration in migration_state:
             if registered_migration not in self._migration_refs:
-                raise IncompatibleObjectError(
-                    f"Object cannot be migrated. Extra migrations are registered. ({','.join(registered_migration)})."
-                )
+                continue
             migrations.append(compat_group[self._migration_refs[registered_migration]])
         return migrations
 

@@ -16,6 +16,7 @@ from typing import TypedDict
 
 import pytest
 
+from anemoi.utils.migrations import IncompatibleObjectError
 from anemoi.utils.migrations import IncompleteMigrationScriptError
 from anemoi.utils.migrations import Migration
 from anemoi.utils.migrations import MigrationMetadata
@@ -75,11 +76,13 @@ class MigrationFactory:
             def migrate(obj):
                 return obj
 
+            migration_name = f"migration-{self.count()}"
+
             migrations.append(
                 DummyMigration(
-                    f"migration-{self.count()}",
+                    migration_name,
                     MigrationMetadata(versions=DummyMigrationVersions(migration="1.0.0"), final=final),
-                    f"migration-{self.count()}",
+                    migration_name,
                     migrate,
                 )
             )
@@ -105,6 +108,36 @@ def test_making_migrations_from_missing_path(tmpdir: Path) -> None:
     migration_files = tmpdir / "migrations"  # test for path that does not exist
     migrations = DummyMigrator._migrations_from_path(migration_files, "tests.migrations")
     assert len(migrations) == 0
+
+
+def test_migration_group(migration_factory: MigrationFactory) -> None:
+    migrations = [
+        *migration_factory.make(amount=1),
+        *migration_factory.make(amount=1, final=True),
+        *migration_factory.make(amount=2),
+    ]
+    migrator = DummyMigrator(migrations)
+
+    state = [migrations[k].name for k in [0]]
+    assert migrator._current_group(state) == 0
+
+    state = [migrations[k].name for k in [1, 2, 3]]
+    assert migrator._current_group(state) == 1
+
+    # migrations cannot span multiple groups
+    state = [migrations[k].name for k in [0, 1, 2, 3]]
+    with pytest.raises(IncompatibleObjectError):
+        migrator._current_group(state)
+
+    # Ok missing if some are not missing to detect the group
+    state = [migrations[k].name for k in [1, 2, 3]]
+    state.append("missing-migration")
+    assert migrator._current_group(state) == 1
+
+    # Cannot detect group if all migrations are missing
+    state = ["missing-1", "missing-2"]
+    with pytest.raises(IncompatibleObjectError):
+        migrator._current_group(state)
 
 
 def test_missing_older_migration(migration_factory: MigrationFactory) -> None:
@@ -151,7 +184,9 @@ def test_fail_if_not_migratable_extra_migrations(migration_factory: MigrationFac
     migrations = migration_factory.make(amount=2)
     extra_migration = migration_factory.make(amount=1)[0]
     migrator = DummyMigrator(migrations)
-    obj_extra_migration_last = {"migrations": [*migrations, extra_migration.name]}
+    state = [migration.name for migration in migrations]
+    state.append(extra_migration.name)
+    obj_extra_migration_last = {"migrations": state}
     with pytest.raises(ObjectHasExtraMigrationsError):
         migrator.fail_if_not_migratable(obj_extra_migration_last)
 
