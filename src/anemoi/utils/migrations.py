@@ -535,11 +535,9 @@ class Migrator(ABC, Generic[_M, _O]):
         assert migration_state is not None
         if not len(migration_state):
             return []
-        missing_migrations: list[_M] = []
-        for k, migration_state_key in enumerate(migration_state):
-            if migration_state_key != compat_group[k].migration_state_key:
-                missing_migrations.append(compat_group[k])
-        return missing_migrations
+        known = [name for name in migration_state if name in self._migration_refs]
+        last = self._migration_refs[known[-1]] if len(known) else -1
+        return [migration for migration in compat_group[: last + 1] if migration.migration_state_key not in known]
 
     def missing_migrations(self, obj: _O) -> list[_M]:
         """Lists the missing migrations in the object.
@@ -559,12 +557,9 @@ class Migrator(ABC, Generic[_M, _O]):
         assert migration_state is not None
         if not len(migration_state):
             return compat_group
-        if migration_state[-1] not in self._migration_refs:
-            raise IncompatibleObjectError(
-                f"Checkpoint cannot be migrated. Extra migrations are registered. ({','.join(migration_state)})"
-            )
-        last_registered_migration = self._migration_refs[migration_state[-1]]
-        return compat_group[last_registered_migration + 1 :]
+        known = [name for name in migration_state if name in self._migration_refs]
+        last = self._migration_refs[known[-1]] if len(known) else -1
+        return compat_group[last + 1 :]
 
     def extra_migrations(self, obj: _O) -> list[str]:
         """Lists the extra migrations names in the object.
