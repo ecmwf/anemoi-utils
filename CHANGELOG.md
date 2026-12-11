@@ -8,6 +8,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 Please add your functional changes to the appropriate section in the PR.
 Keep it human-readable, your future self will thank you!
 
+## [0.5.16](https://github.com/ecmwf/anemoi-utils/compare/0.5.15...0.5.16) (2026-12-11)
+
+
+### Bug Fixes
+
+* **mlflow:** Support basic auth in health_check ([#356](https://github.com/ecmwf/anemoi-utils/issues/356)) ([ae5ea2f](https://github.com/ecmwf/anemoi-utils/commit/ae5ea2fe87c01b18c338cdfee8ba89260c634c73))
+
 ## [0.5.15](https://github.com/ecmwf/anemoi-utils/compare/0.5.14...0.5.15) (2026-12-03)
 
 
