@@ -10,20 +10,20 @@
 from collections.abc import MutableMapping
 from pathlib import Path
 from types import ModuleType
-from typing import Any
-from typing import Self
-from typing import TypedDict
+from typing import Any, Self, TypedDict
 
 import pytest
 
-from anemoi.utils.migrations import IncompatibleObjectError
-from anemoi.utils.migrations import IncompleteMigrationScriptError
-from anemoi.utils.migrations import Migration
-from anemoi.utils.migrations import MigrationMetadata
-from anemoi.utils.migrations import Migrator
-from anemoi.utils.migrations import ObjectHasExtraMigrationsError
-from anemoi.utils.migrations import ObjectMissingOlderMigrationsError
-from anemoi.utils.migrations import ObjectTooOldError
+from anemoi.utils.migrations import (
+    IncompatibleObjectError,
+    IncompleteMigrationScriptError,
+    Migration,
+    MigrationMetadata,
+    Migrator,
+    ObjectHasExtraMigrationsError,
+    ObjectMissingOlderMigrationsError,
+    ObjectTooOldError,
+)
 
 
 class DummyMigrationVersions(TypedDict):
