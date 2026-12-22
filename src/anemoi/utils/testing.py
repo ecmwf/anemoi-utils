@@ -154,13 +154,10 @@ class GetTestArchive:
         Parameters
         ----------
         path : str or list[str]
-            The relative path to the test data, or an iterable (e.g. a list) of such paths.
+            The relative path to the test data, or a list of such paths.
 
         Returns
         -------
-        Path or list[Path]
-            The local path to the extracted test data if a single path is given,
-            otherwise the list of local paths, in the same order as the input.
         Path or list[Path]
             The local path to the extracted test data if a single path is given,
             otherwise the list of local paths, in the same order as the input.

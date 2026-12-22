@@ -47,17 +47,22 @@ def test_get_test_archive_single(get_test_archive: GetTestArchive) -> None:
     assert (result / "data.txt").read_text() == "a/one.zip"
 
 
-@pytest.mark.parametrize("container", [list, tuple, iter])
-def test_get_test_archive_iterable(get_test_archive: GetTestArchive, container) -> None:
+def test_get_test_archive_list(get_test_archive: GetTestArchive) -> None:
     paths = ["a/one.zip", "b/two.zip"]
 
-    result = get_test_archive(container(paths))
+    result = get_test_archive(paths)
 
     assert isinstance(result, list)
     assert [(r / "data.txt").read_text() for r in result] == paths
 
 
-def test_get_test_archive_iterable_uses_cache(get_test_archive: GetTestArchive) -> None:
+@pytest.mark.parametrize("path", [("a/one.zip",), iter(["a/one.zip"]), Path("a/one.zip")])
+def test_get_test_archive_rejects_other_types(get_test_archive: GetTestArchive, path) -> None:
+    with pytest.raises(TypeError, match="path must be a str or list"):
+        get_test_archive(path)
+
+
+def test_get_test_archive_list_uses_cache(get_test_archive: GetTestArchive) -> None:
     first = get_test_archive("a/one.zip")
     result = get_test_archive(["a/one.zip", "b/two.zip"])
 
