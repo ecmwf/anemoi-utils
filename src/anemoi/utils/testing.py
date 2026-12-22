@@ -11,9 +11,10 @@ import logging
 import os
 import shutil
 import warnings
-from collections.abc import Callable
+from collections.abc import Callable, Iterable
 from functools import lru_cache
 from pathlib import Path
+from typing import overload
 
 import pytest
 from multiurl import download
@@ -146,20 +147,30 @@ class GetTestArchive:
         self.temporary_directory_for_test_data = temporary_directory_for_test_data
         self.get_test_data = get_test_data
 
-    def __call__(self, path: str) -> Path:
-        """Download an archive file (.zip, .tar, .tar.gz, .tar.bz2, .tar.xz) to a temporary directory
-        unpack it, and return the local path to the directory containing the extracted files.
+    def __call__(self, path: str | list[str]) -> Path | list[Path]:
+        """Download one or several archive files (.zip, .tar, .tar.gz, .tar.bz2, .tar.xz)
+        to a temporary directory, unpack them, and return the local path(s) to the
+        directory(ies) containing the extracted files.
 
         Parameters
         ----------
-        path : str
-            The relative path to the test data.
+        path : str or list[str]
+            The relative path to the test data, or an iterable (e.g. a list) of such paths.
 
         Returns
         -------
-        str
-            The local path to the downloaded test data.
+        Path or list[Path]
+            The local path to the extracted test data if a single path is given,
+            otherwise the list of local paths, in the same order as the input.
+        Path or list[Path]
+            The local path to the extracted test data if a single path is given,
+            otherwise the list of local paths, in the same order as the input.
         """
+
+        if isinstance(path, list):
+            return [self(p) for p in path]
+        elif not isinstance(path, str):
+            raise TypeError("path must be a str or list[str]")
 
         target = Path(self.temporary_directory_for_test_data(path, archive=True))
 
