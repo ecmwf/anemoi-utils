@@ -8,6 +8,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 Please add your functional changes to the appropriate section in the PR.
 Keep it human-readable, your future self will thank you!
 
+## [0.5.16](https://github.com/ecmwf/anemoi-utils/compare/0.5.15...0.5.16) (2026-12-22)
+
+
+### Features
+
+* **testing:** Accept a list of paths in get_test_archive ([#392](https://github.com/ecmwf/anemoi-utils/issues/392)) ([1cb3d1d](https://github.com/ecmwf/anemoi-utils/commit/1cb3d1dddd8430c32c5b3cc5e06582cf4b454d8c))
+
+
+### Bug Fixes
+
+* **mlflow:** Support basic auth in health_check ([#356](https://github.com/ecmwf/anemoi-utils/issues/356)) ([ae5ea2f](https://github.com/ecmwf/anemoi-utils/commit/ae5ea2fe87c01b18c338cdfee8ba89260c634c73))
+
 ## [0.5.15](https://github.com/ecmwf/anemoi-utils/compare/0.5.14...0.5.15) (2026-12-03)
 
 
